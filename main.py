@@ -1,5 +1,6 @@
 import streamlit as st
 import plotly.express as px
+from backend import get_data
 import requests
 from datetime import datetime
 
@@ -13,13 +14,21 @@ option = st.selectbox("Select data to view",
                       ("Temperature", "Sky"))
 st.subheader(f"{option} for the next {days} days in {place}")
 
-def get_data(day):
-    dates = ["2025-25-10","2025-26-10","2025-27-10"]
+if place:
 
-    temperature = [10, 11, 14]
-    temperature = [day * i for i in temperature]
-    return dates, temperature
+    filtered_data = get_data(place, days)
 
-dates, temperatures = get_data(days)
-figure = px.line(x=dates, y=temperatures, labels={"x": "Date", "y": "Temperature (C)"})
-st.plotly_chart(figure)
+    if option == "Temperature":
+        temperatures = [dict["main"]["temp"] for dict in filtered_data]
+        dates = [dict["dt_txt"] for dict in filtered_data]
+        figure = px.line(x=dates, y=temperatures, labels={"x": "Date", "y": "Temperature (C)"})
+        st.plotly_chart(figure)
+
+    if option == "Sky":
+        sky_condition = [dict["weather"][0]["main"] for dict in filtered_data]
+        images = {"Clear":"images/clear.png", "Clouds":"images/cloud.png", "Rain": "images/rain.png", "Snow": "images/snow.png"}
+        image_path = [images[condition] for condition in sky_condition]
+        print(sky_condition)
+        st.image(image_path, width=115)
+
+
